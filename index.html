@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080a0f">
+<title>Glass TV</title>
+<style>
+:root{color-scheme:dark;--bg:#080a0f;--panel:#121722;--muted:#8d98aa;--line:#273142;--white:#f4f6fa;--accent:#c6d4e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#27364b 0,transparent 42%),var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:24px clamp(20px,5vw,72px);border-bottom:1px solid #ffffff12}
+.brand{font-size:21px;font-weight:750;letter-spacing:.16em}.brand span{color:#aebdd2}.status{color:var(--muted);font-size:13px}
+main{max-width:1240px;margin:auto;padding:clamp(24px,5vw,64px)}.eyebrow{color:#aabbd1;text-transform:uppercase;letter-spacing:.2em;font-size:11px;font-weight:700}
+h1{font-size:clamp(34px,6vw,66px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}.sub{color:var(--muted);max-width:620px;margin:14px 0 32px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:linear-gradient(145deg,#171f2c,#10151e);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 55px #0005}.panel h2{font-size:18px;margin:0 0 6px}.panel p{color:var(--muted);font-size:13px;margin:0 0 18px}
+input{width:100%;background:#080d15;border:1px solid #344154;border-radius:12px;padding:15px;color:white;font:inherit;outline:none}input:focus{border-color:#aebdd2;box-shadow:0 0 0 3px #aebdd21a}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button,.file-label{border:1px solid #526176;background:#dbe5f2;color:#101722;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}button.secondary,.file-label.secondary{background:#1b2533;color:#eaf0f8;border-color:#3a485d}button:focus-visible,.file-label:focus-within{outline:3px solid #dbe5f2;outline-offset:3px}
+#playerWrap{margin-top:18px;display:none}.player{width:100%;max-height:65vh;background:#000;border-radius:16px;aspect-ratio:16/9}.hint{font-size:12px;color:var(--muted);margin-top:12px}
+footer{padding:24px clamp(20px,5vw,72px);color:#748093;font-size:12px;border-top:1px solid #ffffff12;margin-top:44px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:18px 20px}main{padding:34px 20px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">GLASS <span>TV</span></div><div class="status">PERSONAL MEDIA PLAYER</div></header>
+<main>
+<div class="eyebrow">A cleaner way to watch</div>
+<h1>Your screen.<br> Your content.</h1>
+<p class="sub">Play a video from your device or enter a direct media link. Glass TV keeps playback simple with a focused, remote-friendly interface.</p>
+<div class="grid">
+<section class="panel"><h2>Play a video link</h2><p>Enter a direct MP4 or WebM media URL.</p><input id="url" type="url" placeholder="https://example.com/video.mp4" autocomplete="url"><div class="actions"><button id="playUrl">Play link</button></div></section>
+<section class="panel"><h2>Open from device</h2><p>Choose a video saved on your phone, tablet or TV device.</p><label class="file-label secondary" for="file">Choose video file</label><input id="file" type="file" accept="video/*" hidden><div class="hint" id="fileName">No file selected</div></section>
+</div>
+<section id="playerWrap" class="panel"><h2>Now playing</h2><video id="player" class="player" controls playsinline></video><div class="actions"><button class="secondary" id="stop">Stop playback</button></div><div class="hint" id="message" role="status"></div></section>
+</main>
+<footer>GLASS TV · Plays media you provide. Supported formats depend on your device and browser engine.</footer>
+<script>
+const $=id=>document.getElementById(id), player=$('player'), wrap=$('playerWrap');
+function showPlayer(src){player.pause();player.src=src;wrap.style.display='block';$('message').textContent='Loading media…';player.load();player.play().then(()=>{$('message').textContent='Playing';}).catch(()=>{$('message').textContent='Ready. Press play if playback did not start automatically.';});wrap.scrollIntoView({behavior:'smooth',block:'nearest'});}
+$('playUrl').addEventListener('click',()=>{const value=$('url').value.trim();if(!value){$('message').textContent='Enter a direct video URL first.';wrap.style.display='block';return;}try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))throw Error();showPlayer(u.href);}catch(e){$('message').textContent='Please enter a valid http or https video URL.';wrap.style.display='block';}});
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('fileName').textContent=f.name;showPlayer(URL.createObjectURL(f));});
+$('stop').addEventListener('click',()=>{player.pause();player.removeAttribute('src');player.load();$('message').textContent='Playback stopped.';});
+player.addEventListener('error',()=>{$('message').textContent='This media could not be played. Check the link or try a supported video format.';});
+function press(key){if(key==='back'){if(wrap.style.display==='block'){player.pause();wrap.style.display='none';}else{$('url').blur();}}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(document.activeElement.tagName!=='INPUT'){press('back');}}});
+</script>
+</body></html>
